@@ -4,7 +4,27 @@
  */
 import { Refused } from "./types.ts";
 
-export interface Translated { regex: RegExp; names: string[] }
+export interface Translated {
+  regex: RegExp;
+  names: string[];
+  flags: string;
+  /** The pattern cut into whole parts, or null when it is an either-or at the top. */
+  parts: Part[] | null;
+}
+
+/** One part of a pattern together with its repeat, such as \d+ or a whole ( ). */
+export interface Part {
+  js: string;
+  source: string;
+  /** The exact character this part stands for, when it is a plain one. */
+  char: string | null;
+  /** True when the line may leave this part out. */
+  optional: boolean;
+  /** Fields inside this part. */
+  fields: string[];
+  /** Set when the part is a group read exactly once, so that it can be opened up. */
+  group: { open: string; field: string | null; parts: Part[] } | null;
+}
 
 const SPACE = " \\t-\\r";
 const HEX = "0-9a-fA-F";
@@ -37,7 +57,8 @@ function unwrap(text: string): { source: string; flags: string } {
   return { source: text.slice(1, last), flags };
 }
 
-export function translate(text: string): Translated {
+/** With `stretch`, lazy repeats take as much as they can. The same lines match, but the match reaches further. */
+export function translate(text: string, stretch = false): Translated {
   const { source, flags } = unwrap(text);
   const chars = [...source];
   const names: string[] = [];
@@ -116,12 +137,14 @@ export function translate(text: string): Translated {
       many = m[2] ? m[3] !== "1" && m[3] !== "0" : Number(m[1]) > 1;
       if (chars[i] === "?" && !m[2]) return no(`${m[0]}?`);
     } else return { text, many };
-    if (chars[i] === "?") { text += "?"; i++; }
+    if (chars[i] === "?") { if (!stretch) text += "?"; i++; }
     if (/^(?:[*+?]|\{\d*,?\d*\})/.test(rest(16)) && rest(2) !== "{}" && rest(3) !== "{,}") return no("a repeat straight after another repeat");
     return { text, many };
   }
 
-  function group(): string {
+  function group(): { js: string; group: Part["group"] } {
+    let field: string | null = null;
+    let looks = false;
     let open = "(?:";
     let behind = false;
     if (chars[i] === "?") {
@@ -134,6 +157,7 @@ export function translate(text: string): Translated {
         }
         if (names.includes(name)) throw new Refused(`The field "${name}" appears twice.`);
         names.push(name);
+        field = name;
         open = `(?<${name}>`;
         i += [...named[0]].length;
       } else {
@@ -141,6 +165,7 @@ export function translate(text: string): Translated {
         if (!kind) return no(`(${head.slice(0, 2)}`);
         open = `(${kind}`;
         behind = kind.startsWith("?<");
+        looks = kind !== "?:";
         i += kind.length;
       }
     }
@@ -150,26 +175,32 @@ export function translate(text: string): Translated {
       const inside = chars.slice(start, i - 1).join("").replace(/\\./gsu, "x").replace(/\[[^\]]*\]/g, "x");
       if (/[*+?{(|]/.test(inside)) return no("a look-behind of varying length");
     }
-    return `${open}${body})`;
+    return { js: `${open}${body.js})`, group: looks || !body.parts ? null : { open, field, parts: body.parts } };
   }
 
-  function sequence(inGroup: boolean): string {
+  function sequence(inGroup: boolean): { js: string; parts: Part[] | null } {
     let out = "";
+    let choice = false;
+    const parts: Part[] = [];
+    const done = () => ({ js: out, parts: choice ? null : parts });
     while (i < chars.length) {
       const c = chars[i++]!;
       if (c === ")") {
-        if (inGroup) return out;
+        if (inGroup) return done();
         throw new Refused("A ) has no matching (.");
       }
-      if (c === "|") { out += "|"; continue; }
+      if (c === "|") { out += "|"; choice = true; continue; }
       if (free && /[ \t-\r]/.test(c)) continue;
       if (free && c === "#") {
         while (i < chars.length && chars[i] !== "\n") i++;
         continue;
       }
       const before = names.length;
+      const start = i - 1;
       let item: string;
-      if (c === "(") item = group();
+      let char: string | null = null;
+      let opened: Part["group"] = null;
+      if (c === "(") ({ js: item, group: opened } = group());
       else if (c === "[") item = charClass();
       else if (c === ".") item = flags.includes("m") ? "[^]" : "[^\\n]";
       else if (c === "^") item = "(?<![^\\n])";
@@ -184,24 +215,34 @@ export function translate(text: string): Translated {
         else if (next === "B") { i++; item = `(?:(?<=${ANY_WORD})(?=${ANY_WORD})|(?<!${ANY_WORD})(?!${ANY_WORD}))`; }
         else {
           const e = escape(false);
+          if (/[^0-9A-Za-z]/.test(next ?? "")) char = next!;
           item = "set" in e ? `[${e.set}]` : e.char;
         }
-      } else item = literal(c);
+      } else {
+        item = literal(c);
+        char = c;
+      }
       if (free && /[ \t-\r#]/.test(chars[i] ?? "") && /^[ \t-\r]*[*+?{]/.test(rest(50))) return no("a space before a repeat with /x");
       const r = repeat();
       if (r.many && names.length > before) {
         throw new Refused(`The field "${names[before]}" is inside a part that can repeat. Fluent Bit keeps only one of the values, so move the field outside.`);
       }
       out += item + r.text;
+      parts.push({
+        js: item + r.text, source: chars.slice(start, i).join(""), char: r.text ? null : char,
+        optional: /^(?:[*?]|\{0)/.test(r.text),
+        fields: names.slice(before), group: r.text ? null : opened,
+      });
     }
     if (inGroup) throw new Refused("A ( has no matching ).");
-    return out;
+    return done();
   }
 
-  const out = sequence(false);
+  const { js: out, parts } = sequence(false);
   if (names.length === 0) throw new Refused("The pattern has no named field, such as (?<message>.*), so Fluent Bit has nothing to keep.");
   try {
-    return { regex: new RegExp(out, flags.includes("i") ? "iu" : "u"), names };
+    const jsFlags = flags.includes("i") ? "iu" : "u";
+    return { regex: new RegExp(out, jsFlags), names, flags: jsFlags, parts };
   } catch {
     return no("this pattern");
   }
