@@ -53,7 +53,8 @@ textarea::placeholder { color: #5b6d61; }
 #verdict { margin: 0; font-size: clamp(1.75rem, 4.2vw, 3rem); line-height: 1.05; font-weight: 400; font-stretch: 82%; letter-spacing: -.01em; }
 #verdict strong { font-weight: 750; }
 #verdict.failed { font-size: 1.375rem; line-height: 1.35; font-stretch: 100%; max-width: 46rem; letter-spacing: 0; overflow-wrap: anywhere; }
-.downloads { margin: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.downloads { position: relative; margin: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.copied { position: absolute; top: calc(100% + .35rem); right: 0; font-weight: 650; }
 .warnings { margin: 1rem 0 0; padding: 0 0 0 1.1rem; max-width: 52rem; }
 .warnings:empty { display: none; }
 h2 { margin: 2.25rem 0 .6rem; font-size: 1.25rem; font-weight: 650; }
@@ -88,6 +89,7 @@ td.none { color: #5b6d61; }
 td.bad { color: var(--red); }
 
 @media (max-width: 860px) {
+  .copied { position: static; flex-basis: 100%; }
   .inputs { grid-template-columns: minmax(0, 1fr); }
   textarea, .lines, table { font-size: .9375rem; }
   textarea { height: calc(var(--line) * 7 + 1px); font-size: 1rem; }

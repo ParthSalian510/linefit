@@ -18,7 +18,7 @@ Linefit follows those rules.
 - Paste a `[PARSER]` block or a bare pattern, or start from a ready-made one: nginx, Apache, syslog (RFC 3164 and RFC 5424), SSH logins or Docker JSON.
 - Let it find which ready-made parser fits your lines best.
 - See the fields and the record time of every line that fits.
-- Download the parser as `.conf` or `.yaml`.
+- Download the parser as `.conf` or `.yaml`, or copy the `.conf`.
 
 ## Your logs stay with you
 

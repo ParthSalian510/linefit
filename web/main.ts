@@ -239,6 +239,25 @@ function save(kind: "conf" | "yaml"): void {
 $("save-conf").addEventListener("click", () => save("conf"));
 $("save-yaml").addEventListener("click", () => save("yaml"));
 
+/* Copy: for pasting into a parsers file you already have, so without the advice about saving one. */
+const copied = $("copied");
+let clearCopied: ReturnType<typeof setTimeout> | undefined;
+$("copy-conf").addEventListener("click", async () => {
+  if (!tested) return;
+  const { parser, fits, total } = tested;
+  clearTimeout(clearCopied);
+  copied.textContent = ""; // so that a second "Copied" is read out too
+  let ok = true;
+  try {
+    await navigator.clipboard.writeText(`# Checked with Linefit: ${count(fits)} of ${plural(total, "line")} ${total === 1 ? "fits" : "fit"}.\n${toClassic(parser)}`);
+  } catch {
+    ok = false;
+  }
+  copied.textContent = ok ? "Copied" : "Could not copy. Download it instead.";
+  clearTimeout(clearCopied);
+  clearCopied = setTimeout(() => { copied.textContent = ""; }, ok ? 3000 : 8000);
+});
+
 /* Start with an example, so that the first thing anyone sees is a result. */
 const example = PACKS.find((p) => p.name === "sshd")!;
 lines.value = example.lines;
