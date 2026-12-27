@@ -1,0 +1,5 @@
+<34>Dec 27 10:01:20 web01 su[231]: 'su root' failed for asha on /dev/pts/8
+<13>Dec  7 09:00:01 db-2 backup: finished in 12s
+<165>Dec 27 10:01:22 192.0.2.5 %LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to down
+<30>Dec 27 10:01:23 web01 systemd[1]: Started Daily Cleanup.
+Dec 27 10:01:24 web01 cron[99]: no priority at the front

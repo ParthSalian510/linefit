@@ -1,0 +1,8 @@
+[
+  {"fits":true,"fields":{"remote":"192.0.2.10","host":"-","user":"-","method":"GET","path":"/login","code":"200","size":"512","referer":"https://example.com/","agent":"Mozilla/5.0 (X11; Linux x86_64)"},"time":{"seconds":1798345880,"nanos":0},"badTime":null,"lost":false},
+  {"fits":true,"fields":{"remote":"198.51.100.7","host":"-","user":"asha","method":"POST","path":"/api/orders?id=42","code":"201","size":"0","referer":"-","agent":"curl/8.5.0"},"time":{"seconds":1798365681,"nanos":0},"badTime":null,"lost":false},
+  {"fits":false,"unsure":null},
+  {"fits":true,"fields":{"remote":"192.0.2.10","host":"-","user":"-","method":"-","code":"400","size":"0","referer":"-","agent":"-"},"time":{"seconds":1798345883,"nanos":0},"badTime":null,"lost":false},
+  {"fits":true,"fields":{"remote":"192.0.2.44","host":"-","user":"-","method":"GET","path":"/café","code":"200","size":"88","referer":"-","agent":"Mozilla/5.0"},"time":{"seconds":1798345884,"nanos":0},"badTime":null,"lost":false},
+  {"fits":false,"unsure":null}
+]

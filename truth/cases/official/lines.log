@@ -1,0 +1,18 @@
+192.0.2.10 - - [27/Dec/2026:10:01:20 +0530] "GET /login HTTP/1.1" 200 512 "https://example.com/" "Mozilla/5.0 (X11; Linux x86_64)"
+198.51.100.7 - asha [27/Dec/2026:10:01:21 +0000] "POST /api/orders?id=42 HTTP/2.0" 201 0 "-" "curl/8.5.0"
+203.0.113.9 - - [27/Dec/2026:10:01:22 -0800] "GET /missing page HTTP/1.1" 404 153
+192.0.2.10 - - [27/Dec/2026:10:01:23 +0530] "-" 400 0 "-" "-"
+192.0.2.44 - - [27/Dec/2026:10:01:24 +0530] "GET /café HTTP/1.1" 200 88 "-" "Mozilla/5.0"
+time="2026-12-27T10:00:00.123456789Z" level=info msg="API listen on /run/docker.sock"
+2026-12-27T10:00:00.123+0530 I NETWORK  [conn12] end connection 192.0.2.4:5000 (3 connections now open)
+2026-12-27T10:00:01.123+0000 I COMMAND  [conn7] command shop.orders find 152ms
+[2026-12-27T10:00:00.123Z] "GET /cart HTTP/1.1" 200 - 0 512 12 11 "192.0.2.4" "curl/8.5.0" "a1b2" "shop.example.com" "192.0.2.90:8080"
+[2026-12-27T10:00:00.123Z] "GET /cart HTTP/1.1" 200 - via_upstream - "-" 0 512 12 11 "192.0.2.4" "curl/8.5.0" "a1b2" "shop.example.com" "192.0.2.90:8080" outbound|80||shop 192.0.2.1:1 192.0.2.2:2 192.0.2.3:3 - default
+2026-12-27T10:00:00.123456789+05:30 stdout F hello from a pod
+2026-12-27T10:00:00.123456789Z stderr P half a
+web-7d9f-abcde_shop_web-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef.log
+var.log.containers.web-1_shop_web-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef.log
+<4>1 2026-12-27T10:00:00.123456+05:30 fw01 kernel - - - [12.5] DROP IN=eth0 OUT= MAC=00:00:5e:00:53:01:00:00:5e:00:53:02:08:00 SRC=192.0.2.4 DST=198.51.100.9 LEN=60 TOS=0x00 PREC=0x00 TTL=52 ID=1 DF PROTO=TCP SPT=40000 DPT=22 WINDOW=64240 RES=0x00 SYN URGP=0
+192.0.2.4 - - [27/Dec/2026:10:01:20 +0000] "GET / HTTP/1.1" 200 612 "-" "curl/8.5.0" 78 0.001 [shop-web-80] [] 192.0.2.90:8080 612 0.001 200 a1b2c3
+[Sun Dec 27 10:00:00.123456 2026] [core:error] [pid 12] [client 192.0.2.4:5000] File does not exist: /var/www/x
+<30>Dec 27 10:01:23 systemd[1]: Started Daily Cleanup.

@@ -1,0 +1,7 @@
+[
+  {"fits":true,"fields":{"time":"Dec 27 10:01:20","host":"web01","pid":4121,"result":"Accepted","method":"publickey","user":"asha","source_ip":"192.0.2.8","source_port":52144,"protocol":"ssh2"},"time":{"seconds":1798365680,"nanos":0},"badTime":null,"lost":false},
+  {"fits":true,"fields":{"time":"Dec 27 10:01:21","host":"web01","pid":4122,"result":"Failed","method":"password","unknown_user":"invalid user","user":"admin","source_ip":"203.0.113.50","source_port":40022,"protocol":"ssh2"},"time":{"seconds":1798365681,"nanos":0},"badTime":null,"lost":false},
+  {"fits":true,"fields":{"time":"Dec  7 10:01:22","host":"web01","pid":4123,"result":"Failed","method":"password","user":"root","source_ip":"2001:db8::7","source_port":40100,"protocol":"ssh2"},"time":{"seconds":1796637682,"nanos":0},"badTime":null,"lost":false},
+  {"fits":true,"fields":{"time":"Dec 27 10:01:23","host":"web01","pid":4124,"result":"Accepted","method":"password","user":"ravi","source_ip":"198.51.100.3","source_port":61000,"protocol":"ssh2"},"time":{"seconds":1798365683,"nanos":0},"badTime":null,"lost":false},
+  {"fits":false,"unsure":null}
+]
