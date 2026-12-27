@@ -20,6 +20,7 @@ jobs:
       - run: npm ci
       - run: npm run types
       - run: npm test
+      - run: npm run build
   truth:
     name: Compare with real Fluent Bit
     runs-on: ubuntu-latest

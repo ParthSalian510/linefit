@@ -1,8 +1,29 @@
 {
   "compilerOptions": {
-    "target": "ES2024", "lib": ["ES2024", "DOM"], "module": "NodeNext", "moduleResolution": "NodeNext",
-    "strict": true, "noUncheckedIndexedAccess": true, "noEmit": true,
-    "allowImportingTsExtensions": true, "erasableSyntaxOnly": true, "verbatimModuleSyntax": true, "types": ["node"]
+    "target": "ES2024",
+    "lib": [
+      "ES2024",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "types": [
+      "node",
+      "vite/client"
+    ]
   },
-  "include": ["core", "packs", "truth"]
+  "include": [
+    "core",
+    "packs",
+    "truth",
+    "web",
+    "vite.config.ts"
+  ]
 }
