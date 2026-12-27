@@ -9,6 +9,7 @@ import { isDeepStrictEqual } from "node:util";
 import { makeFitter, readJson } from "../core/fit.ts";
 import { readParsers } from "../core/readParser.ts";
 import type { Fit, Parser, Value } from "../core/types.ts";
+import { toClassic, toYaml } from "../core/writeConfig.ts";
 import { damage } from "./damage.ts";
 
 const IMAGE = "fluent/fluent-bit:5.2.2";
@@ -22,25 +23,34 @@ const folders = ["packs", "truth/cases"].flatMap((root) =>
 
 const jobs: Job[] = [];
 let parsersFile = "";
+let yamlFile = "parsers:\n";
 for (const folder of folders) {
   const conf = readFileSync(join(folder, "parser.conf"), "utf8");
   const good = readFileSync(join(folder, "lines.log"), "utf8").split("\n").filter((l) => l.trim() !== "");
   const lines = [...good, ...damage(good, DAMAGED_PER_LINE)];
-  for (const parser of readParsers(conf)) {
+  const add = (parser: Parser, how: string) => {
     const fit = makeFitter(parser);
     const kept = lines.map((line) => ({ line, fit: fit(line) })).filter((k) => !(k.fit.fits && k.fit.lost));
     const tag = `job${jobs.length}`;
-    jobs.push({ tag, label: `${folder.replaceAll("\\", "/")} ${parser.name}`, parser, lines, kept });
-  }
+    jobs.push({ tag, label: `${folder.replaceAll("\\", "/")} ${parser.name}${how}`, parser, lines, kept });
+    return tag;
+  };
+  for (const parser of readParsers(conf)) add(parser, "");
   let n = jobs.length - readParsers(conf).length;
   parsersFile += conf.replace(/^(\s*name\s+)\S+/gim, (_, start: string) => `${start}job${n++}`) + "\n";
+  // The files people download must work too, in both forms.
+  for (const parser of readParsers(conf)) {
+    parsersFile += toClassic({ ...parser, name: add(parser, " (downloaded .conf)") });
+    yamlFile += toYaml({ ...parser, name: add(parser, " (downloaded .yaml)") }).replace("parsers:\n", "");
+  }
 }
 
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(join(OUT, "in"), { recursive: true });
 mkdirSync(join(OUT, "got"), { recursive: true });
 writeFileSync(join(OUT, "parsers.conf"), parsersFile);
-let config = "[SERVICE]\n    Flush 1\n    Log_Level error\n    Parsers_File /work/parsers.conf\n";
+writeFileSync(join(OUT, "parsers.yaml"), yamlFile);
+let config = "[SERVICE]\n    Flush 1\n    Log_Level error\n    Parsers_File /work/parsers.conf\n    Parsers_File /work/parsers.yaml\n";
 for (const job of jobs) {
   writeFileSync(join(OUT, "in", job.tag), job.lines.join("\n") + "\n");
   config += `[INPUT]\n    Name tail\n    Tag ${job.tag}\n    Path /work/in/${job.tag}\n    Parser ${job.tag}\n    Read_from_Head On\n`;

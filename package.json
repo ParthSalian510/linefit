@@ -5,12 +5,27 @@
   "description": "See which log lines fit your Fluent Bit parser, and where the rest stop.",
   "license": "Apache-2.0",
   "type": "module",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
+    "dev": "node tools/vite.mjs",
+    "build": "node tools/vite.mjs build",
+    "preview": "node tools/vite.mjs preview --port 4394 --strictPort --host 127.0.0.1",
     "types": "tsc --noEmit",
     "test": "node --test \"core/*.test.ts\" \"packs/*.test.ts\"",
     "packs": "node packs/rewrite.ts",
     "truth": "node truth/run.ts"
   },
-  "devDependencies": { "@types/node": "24.19.5", "typescript": "5.9.3" }
+  "devDependencies": {
+    "@fontsource-variable/anek-latin": "^5",
+    "@fontsource/ibm-plex-mono": "^5",
+    "@types/node": "24.19.5",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  },
+  "overrides": {
+    "rollup": "npm:@rollup/wasm-node@^4",
+    "esbuild": "npm:esbuild-wasm@^0.28.0"
+  }
 }

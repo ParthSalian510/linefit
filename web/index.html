@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Linefit: test a Fluent Bit parser on your own log lines</title>
+  <meta name="description" content="Paste log lines and a Fluent Bit parser. See which lines do not fit and where each one stops. Nothing leaves your browser.">
+  <meta name="theme-color" content="#cfdccf">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header>
+    <h1>Linefit</h1>
+    <p>Test a Fluent Bit parser on your own log lines. See which ones it misses, and where.</p>
+    <a href="https://github.com/ParthSalian510/linefit">Source on GitHub</a>
+  </header>
+
+  <main>
+    <section class="inputs" aria-label="What to test">
+      <div class="box" id="drop">
+        <div class="label-row">
+          <label for="lines">Log lines</label>
+          <span class="actions">
+            <button type="button" id="clear">Clear</button>
+            <button type="button" id="choose">Open a file</button>
+            <input type="file" id="file" hidden>
+          </span>
+        </div>
+        <textarea id="lines" class="paper" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" placeholder="Paste log lines here, or drop a file"></textarea>
+        <p id="file-note" class="file-note" hidden></p>
+        <p class="hint"><span id="example">These are example lines. Paste your own over them. </span>Your lines stay in this browser tab. The page is not able to send them anywhere.</p>
+      </div>
+
+      <div class="box">
+        <div class="label-row">
+          <label for="parser">Parser</label>
+          <span class="actions">
+            <label for="pack" class="quiet">Start from</label>
+            <select id="pack"></select>
+            <button type="button" id="find">Find one that fits</button>
+          </span>
+        </div>
+        <textarea id="parser" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste a [PARSER] block, or just the pattern"></textarea>
+        <div id="ranking" class="ranking" hidden></div>
+        <p id="which-row" class="hint" hidden><label for="which">Testing</label> <select id="which"></select></p>
+      </div>
+    </section>
+
+    <section id="result" class="result" aria-label="Result">
+      <div class="verdict">
+        <p id="verdict" role="status"></p>
+        <p id="downloads" class="downloads" hidden>
+          <button type="button" id="save-conf" class="main">Download .conf</button>
+          <button type="button" id="save-yaml">Download .yaml</button>
+        </p>
+      </div>
+      <ul id="warnings" class="warnings"></ul>
+      <div id="misses"></div>
+      <div id="fits"></div>
+    </section>
+  </main>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>
