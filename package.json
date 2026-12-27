@@ -13,7 +13,7 @@
     "build": "node tools/vite.mjs build",
     "preview": "node tools/vite.mjs preview --port 4394 --strictPort --host 127.0.0.1",
     "types": "tsc --noEmit",
-    "test": "node --test \"core/*.test.ts\" \"packs/*.test.ts\"",
+    "test": "node --test \"core/*.test.ts\" \"packs/*.test.ts\" \"web/*.test.ts\"",
     "packs": "node packs/rewrite.ts",
     "truth": "node truth/run.ts"
   },

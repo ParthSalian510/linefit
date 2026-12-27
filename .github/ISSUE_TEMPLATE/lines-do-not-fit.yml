@@ -1,0 +1,36 @@
+name: Linefit got a line wrong
+description: Fluent Bit and Linefit disagree, a message is confusing, or something broke.
+labels: [wrong answer]
+body:
+  - type: markdown
+    attributes:
+      value: "**Use made-up values only.** Change every address, name and host before you paste."
+  - type: textarea
+    id: parser
+    attributes:
+      label: Parser
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: lines
+    attributes:
+      label: Log lines, with made-up values
+      description: One or two lines are enough.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What did Linefit say, and what did you expect?
+      description: If you ran real Fluent Bit, add its answer and version.
+    validations:
+      required: true
+  - type: checkboxes
+    id: safe
+    attributes:
+      label: Check
+      options:
+        - label: These are not real logs.
+          required: true

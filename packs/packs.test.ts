@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
+import { splitLines } from "../core/check.ts";
 import { makeFitter } from "../core/fit.ts";
 import { readParsers } from "../core/readParser.ts";
 
@@ -9,7 +10,7 @@ const ALLOWED_IP = /^(?:192\.0\.2|198\.51\.100|203\.0\.113)\.\d+$/;
 
 for (const entry of readdirSync("packs", { withFileTypes: true }).filter((d) => d.isDirectory())) {
   const read = (file: string) => readFileSync(`packs/${entry.name}/${file}`, "utf8");
-  const lines = read("lines.log").split("\n").filter(Boolean);
+  const lines = splitLines(read("lines.log")).lines.map((l) => l.text);
 
   test(`${entry.name}: every line gives the expected fields`, () => {
     const parsers = readParsers(read("parser.conf"));

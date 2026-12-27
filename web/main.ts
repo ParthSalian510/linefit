@@ -2,6 +2,7 @@ import { MAX_BYTES, MAX_LINES, parserWarnings } from "../core/check.ts";
 import { readParsers } from "../core/readParser.ts";
 import { Refused, type Parser } from "../core/types.ts";
 import { toClassic, toYaml } from "../core/writeConfig.ts";
+import { keepChoice } from "./choice.ts";
 import type { Row } from "./messages.ts";
 import { PACKS } from "./packs.ts";
 import { drawFits, drawMisses, el } from "./results.ts";
@@ -43,12 +44,15 @@ function fail(message: string): void {
 function chosenParser(): Parser {
   const parsers = readParsers(parserBox.value);
   const names = parsers.map((p) => p.name);
-  if (names.join("\n") !== [...which.options].map((o) => o.value).join("\n")) which.replaceChildren(...names.map((n) => el("option", { value: n }, n)));
+  const chosen = keepChoice([...which.options].map((o) => o.value), which.selectedIndex, names);
+  which.replaceChildren(...names.map((n) => el("option", { value: n }, n)));
+  which.selectedIndex = chosen;
   $("which-row").hidden = parsers.length < 2;
-  return parsers[Math.max(0, which.selectedIndex)]!;
+  return parsers[chosen]!;
 }
 
 function check(): void {
+  cancelFind();
   let parser: Parser;
   let notes: string[];
   if (parserBox.value.trim() === "") return clearResult("Add a parser to test these lines.");
@@ -97,6 +101,12 @@ function show(parser: Parser, rows: Row[], total: number, notes: string[]): void
 }
 
 let waiting = 0;
+let finding = false;
+/** A new check stops a search for a pack, so its "Trying" message must go too. */
+function cancelFind(): void {
+  if (finding) ranking.hidden = true;
+  finding = false;
+}
 const soon = () => {
   clearTimeout(waiting);
   waiting = window.setTimeout(check, 250);
@@ -106,6 +116,7 @@ const soon = () => {
 const ownLines = () => { $("example").hidden = true; };
 lines.addEventListener("input", () => {
   ownLines();
+  ranking.hidden = true;
   soon();
 });
 $("clear").addEventListener("click", () => {
@@ -139,6 +150,7 @@ addEventListener("drop", (e) => {
 async function open(from: File): Promise<void> {
   const text = await from.slice(0, MAX_BYTES).text();
   const cut = from.size > MAX_BYTES;
+  ranking.hidden = true;
   if (text.includes("\0")) return fail(`${from.name} is not a plain text file.`);
   ownLines();
   if (cut || text.length > 300_000) useFile({ name: from.name, text, cut });
@@ -146,7 +158,6 @@ async function open(from: File): Promise<void> {
     useFile(null);
     lines.value = text;
   }
-  ranking.hidden = true;
   check();
 }
 
@@ -160,7 +171,6 @@ function useFile(next: typeof file): void {
 /* Parser */
 parserBox.addEventListener("input", () => {
   pack.value = "";
-  which.selectedIndex = 0;
   soon();
 });
 which.addEventListener("change", check);
@@ -175,13 +185,16 @@ function usePack(name: string): void {
 }
 
 $("find").addEventListener("click", () => {
+  clearTimeout(waiting);
   const text = currentText();
   ranking.hidden = false;
   if (text.trim() === "") return ranking.replaceChildren("Add some log lines first.");
   ranking.replaceChildren("Trying every pack…");
+  finding = true;
   run({ kind: "rank", packs: PACKS.map((p) => ({ name: p.name, parser: readParsers(p.parser)[0]! })), text }, {
     answer(a) {
       if (a.kind !== "ranked") return;
+      finding = false;
       const some = a.ranks.filter((r) => r.fits > 0);
       if (some.length === 0) ranking.replaceChildren(`None of the ${PACKS.length} packs fit these lines. Paste your own parser, or ask for a pack on GitHub.`);
       else ranking.replaceChildren(...some.map((r) => {
@@ -191,10 +204,15 @@ $("find").addEventListener("click", () => {
       }));
       usePackIfBest(some);
     },
-    stuck: () => ranking.replaceChildren("This took too long. Try fewer lines."),
-    broken: () => ranking.replaceChildren("Something went wrong in Linefit itself."),
+    stuck: () => stopFind("This took too long. Try fewer lines."),
+    broken: () => stopFind("Something went wrong in Linefit itself."),
   });
 });
+
+function stopFind(message: string): void {
+  finding = false;
+  ranking.replaceChildren(message);
+}
 
 /** Uses the best pack straight away when the parser box holds nothing of the person's own. */
 function usePackIfBest(ranks: { name: string }[]): void {

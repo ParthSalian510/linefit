@@ -11,6 +11,7 @@ onmessage = ({ data }: MessageEvent<Ask>) => {
     const { lines, cut } = splitLines(data.text);
     if (data.kind === "rank") {
       const some = lines.slice(0, RANK_LINES);
+      send({ kind: "start", total: some.length, cut });
       const ranks = data.packs.map(({ name, parser }) => {
         const fit = makeFitter(parser);
         return { name, fits: some.filter((l) => fit(l.text).fits).length };

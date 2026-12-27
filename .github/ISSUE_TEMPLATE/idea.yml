@@ -1,0 +1,14 @@
+name: Idea
+description: Something that would make Linefit more useful to you.
+labels: [idea]
+body:
+  - type: textarea
+    id: doing
+    attributes:
+      label: What were you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: help
+    attributes:
+      label: What would have helped?

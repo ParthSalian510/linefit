@@ -29,8 +29,8 @@ export function run(ask: Ask, on: { answer: (a: Answer) => void; stuck: () => vo
     stop();
     on.broken();
   };
+  // The clock starts at the first answer, so a slow start is not blamed on the pattern.
   worker.postMessage(ask);
-  wait();
 }
 
 export function stop(): void {
