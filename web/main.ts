@@ -240,6 +240,23 @@ $("save-conf").addEventListener("click", () => save("conf"));
 $("save-yaml").addEventListener("click", () => save("yaml"));
 
 /* Copy: for pasting into a parsers file you already have, so without the advice about saving one. */
+/** Some browsers inside other apps refuse the clipboard but still allow this older way. */
+function copyTheOldWay(text: string): boolean {
+  const before = document.activeElement as HTMLElement | null;
+  const box = el("textarea", { readonly: "" }) as HTMLTextAreaElement;
+  box.value = text;
+  box.style.cssText = "position:fixed;inset:0 auto auto 0;width:1px;height:1px;opacity:0";
+  document.body.append(box);
+  box.select();
+  try {
+    return document.execCommand("copy");
+  } catch {
+    return false;
+  } finally {
+    box.remove();
+    before?.focus({ preventScroll: true });
+  }
+}
 const copied = $("copied");
 let clearCopied: ReturnType<typeof setTimeout> | undefined;
 $("copy-conf").addEventListener("click", async () => {
@@ -247,11 +264,12 @@ $("copy-conf").addEventListener("click", async () => {
   const { parser, fits, total } = tested;
   clearTimeout(clearCopied);
   copied.textContent = ""; // so that a second "Copied" is read out too
+  const text = `# Checked with Linefit: ${count(fits)} of ${plural(total, "line")} ${total === 1 ? "fits" : "fit"}.\n${toClassic(parser)}`;
   let ok = true;
   try {
-    await navigator.clipboard.writeText(`# Checked with Linefit: ${count(fits)} of ${plural(total, "line")} ${total === 1 ? "fits" : "fit"}.\n${toClassic(parser)}`);
+    await navigator.clipboard.writeText(text);
   } catch {
-    ok = false;
+    ok = copyTheOldWay(text);
   }
   copied.textContent = ok ? "Copied" : "Could not copy. Download it instead.";
   clearTimeout(clearCopied);
