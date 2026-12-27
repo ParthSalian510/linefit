@@ -1,0 +1,7 @@
+[
+  {"fits":true,"fields":{"pri":"165","time":"2026-12-27T10:01:20.003Z","host":"web01.example.com","ident":"payments","pid":"8710","msgid":"ID47","extradata":"[example@32473 iut=\"3\" source=\"app\"]","message":"Payment accepted"},"time":{"seconds":1798365680,"nanos":3000000},"badTime":null,"lost":false},
+  {"fits":true,"fields":{"pri":"34","time":"2026-12-27T10:01:21.123456+05:30","host":"fw01","ident":"sshd","pid":"442","msgid":"-","extradata":"-","message":"Connection closed by 192.0.2.8"},"time":{"seconds":1798345881,"nanos":123456000},"badTime":null,"lost":false},
+  {"fits":true,"fields":{"pri":"14","host":"web01","ident":"app","pid":"12","msgid":"-","extradata":"-","message":"No fraction in this time"},"time":null,"badTime":"2026-12-27T10:01:22Z","lost":false},
+  {"fits":true,"fields":{"pri":"34","time":"2026-12-27T10:01:23.5Z","host":"fw01","ident":"kernel","pid":"-","msgid":"-","extradata":"-","message":"Process number is a dash"},"time":{"seconds":1798365683,"nanos":500000000},"badTime":null,"lost":false},
+  {"fits":false,"unsure":null}
+]

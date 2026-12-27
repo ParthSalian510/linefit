@@ -1,0 +1,5 @@
+<165>1 2026-12-27T10:01:20.003Z web01.example.com payments 8710 ID47 [example@32473 iut="3" source="app"] Payment accepted
+<34>1 2026-12-27T10:01:21.123456+05:30 fw01 sshd 442 - - Connection closed by 192.0.2.8
+<14>1 2026-12-27T10:01:22Z web01 app 12 - - No fraction in this time
+<34>1 2026-12-27T10:01:23.5Z fw01 kernel - - - Process number is a dash
+<34>Dec 27 10:01:24 fw01 old style line

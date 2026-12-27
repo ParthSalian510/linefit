@@ -1,0 +1,6 @@
+[
+  {"fits":true,"fields":{"log":"Server started on port 8080\n","stream":"stdout","time":"2026-12-27T10:01:20.123456789Z"},"time":{"seconds":1798365680,"nanos":123456789},"badTime":null,"lost":false},
+  {"fits":true,"fields":{"log":"warn: \"cache\" is slow — नमस्ते\n","stream":"stderr","time":"2026-12-27T10:01:21.5Z"},"time":{"seconds":1798365681,"nanos":500000000},"badTime":null,"lost":false},
+  {"fits":true,"fields":{"log":"","stream":"stdout","attrs":{"service":"api","replica":2},"time":"2026-12-27T10:01:22.000000001Z"},"time":{"seconds":1798365682,"nanos":1},"badTime":null,"lost":false},
+  {"fits":false,"unsure":null}
+]

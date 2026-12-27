@@ -9,6 +9,7 @@
   "scripts": {
     "types": "tsc --noEmit",
     "test": "node --test \"core/*.test.ts\" \"packs/*.test.ts\"",
+    "packs": "node packs/rewrite.ts",
     "truth": "node truth/run.ts"
   },
   "devDependencies": { "@types/node": "24.19.5", "typescript": "5.9.3" }

@@ -1,0 +1,4 @@
+{"log":"Server started on port 8080\n","stream":"stdout","time":"2026-12-27T10:01:20.123456789Z"}
+{"log":"warn: \"cache\" is slow \u2014 नमस्ते\n","stream":"stderr","time":"2026-12-27T10:01:21.5Z"}
+{"log":"","stream":"stdout","attrs":{"service":"api","replica":2},"time":"2026-12-27T10:01:22.000000001Z"}
+{"log":"cut off in the mid
