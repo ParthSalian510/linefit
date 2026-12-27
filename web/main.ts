@@ -226,7 +226,7 @@ function save(kind: "conf" | "yaml"): void {
   if (!tested) return;
   const { parser, fits, total } = tested;
   const name = `parsers-${parser.name.replace(/[^\w-]+/g, "-")}.${kind}`;
-  const note = `# Checked with Linefit: ${count(fits)} of ${plural(total, "line")} fit.
+  const note = `# Checked with Linefit: ${count(fits)} of ${plural(total, "line")} ${total === 1 ? "fits" : "fit"}.
 # Save this file next to your Fluent Bit config, then add:
 #   in [SERVICE]   Parsers_File ${name}
 #   in [INPUT]     Parser ${parser.name}
