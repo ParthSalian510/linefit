@@ -1,0 +1,5 @@
+{"log":"{\"level\":\"info\",\"msg\":\"order placed\",\"order\":{\"id\":42,\"items\":[{\"sku\":\"A-1\",\"qty\":2}]},\"user\":{\"name\":\"asha\"}}\n","stream":"stdout","time":"2026-12-27T10:01:20.123456789Z"}
+{"log":"{\"level\":\"warn\",\"msg\":\"cache is slow\",\"cache\":{\"hit_ratio\":0.42,\"tags\":[\"redis\",\"eu\"]}}\n","stream":"stderr","time":"2026-12-27T10:01:21.5Z"}
+{"log":"Server started on port 8080\n","stream":"stdout","time":"2026-12-27T10:01:22.000000001Z"}
+{"log":"{\"level\":\"info\",\"msg\":\"cut off\n","stream":"stdout","time":"2026-12-27T10:01:23.25Z"}
+{"log":"{\"level\":\"info\"}","stream":"stdout","time":"2026-12-27T10:01:24Z"

@@ -1,11 +1,25 @@
 /** Thrown when Linefit does not know how Fluent Bit would behave. The message is shown to people. */
 export class Refused extends Error {}
 
+/** Thrown for one line when Linefit cannot tell what Fluent Bit would do with it. The message is shown to people. */
+export class Unsure extends Error {}
+
 export type CastType = "integer" | "float" | "bool" | "hex" | "string";
+
+export type Format = "regex" | "json" | "logfmt" | "ltsv";
+
+/** A Decode_Field or Decode_Field_As line. Only the json decoder is handled. */
+export interface Decoder {
+  /** True for Decode_Field_As, which puts the decoded object in place of the text. False for Decode_Field, which adds its keys to the record. */
+  replace: boolean;
+  field: string;
+  /** try_next or do_next, kept so that downloads say the same. With one rule it changes nothing. */
+  action: string | null;
+}
 
 export interface Parser {
   name: string;
-  format: "regex" | "json";
+  format: Format;
   regex: string | null;
   timeKey: string;
   timeFormat: string | null;
@@ -14,6 +28,9 @@ export interface Parser {
   timeOffset: number;
   skipEmpty: boolean;
   types: Record<string, CastType>;
+  /** Logfmt_No_Bare_Keys: a key with no = makes the whole line fail. */
+  noBareKeys: boolean;
+  decoder: Decoder | null;
 }
 
 export type Value = string | number | bigint | boolean | null | Value[] | { [key: string]: Value };
@@ -29,6 +46,8 @@ export type Fit =
       fits: false;
       /** Set when Linefit cannot tell what Fluent Bit would do with this line, with the reason. */
       unsure: string | null;
+      /** Why the line does not fit, when the format knows. Shown to people. */
+      why?: string;
     }
   | {
       fits: true;

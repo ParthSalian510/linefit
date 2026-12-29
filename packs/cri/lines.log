@@ -1,0 +1,6 @@
+2026-12-27T10:01:20.123456789Z stdout F Server started on port 8080
+2026-12-27T10:01:21.5+05:30 stderr F warn: cache is slow
+2026-12-27T10:01:22.000000001Z stdout P first half of a long line, 
+2026-12-27T10:01:22.000000002Z stdout F second half
+2026-12-27T10:01:23.000Z console F not a stream containerd writes
+{"log":"Server started\n","stream":"stdout","time":"2026-12-27T10:01:24.5Z"}

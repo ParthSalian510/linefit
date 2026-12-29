@@ -1,4 +1,5 @@
 import type { Checked } from "../core/check.ts";
+import { flatten, type Cell } from "../core/flatten.ts";
 import type { Moment, Value } from "../core/types.ts";
 import type { Row } from "./messages.ts";
 
@@ -68,20 +69,30 @@ function missedLine(row: Row): HTMLElement {
 export function drawFits(rows: Row[], into: HTMLElement): void {
   into.replaceChildren();
   if (rows.length === 0) return;
-  const names = new Set<string>();
-  for (const r of rows) for (const name of Object.keys((r.result as Fitted).fields)) names.add(name);
-  const columns = [...names];
+  // Nested fields get a column each, named by their path, such as http.status.
+  const cells = new Map<Row, Map<string, Cell>>();
+  const columns = new Map<string, string | null>();
+  for (const r of rows) {
+    const flat = flatten((r.result as Fitted).fields);
+    cells.set(r, new Map(flat.map((c) => [c.name, c])));
+    for (const c of flat) if (!columns.has(c.name)) columns.set(c.name, c.accessor);
+  }
+  const head = (name: string, accessor: string | null) => {
+    const inside = accessor !== null && accessor !== `$${name}`;
+    return el("th", { scope: "col", ...(inside ? { title: `Nested. In a Fluent Bit filter: ${accessor}` } : {}) }, name);
+  };
   const body = el("tbody");
   const table = el("table", {},
-    el("thead", {}, el("tr", {}, ...["Line", "Record time (UTC)", ...columns].map((c) => el("th", { scope: "col" }, c)))), body);
+    el("thead", {}, el("tr", {}, ...["Line", "Record time (UTC)"].map((c) => el("th", { scope: "col" }, c)), ...[...columns].map(([n, a]) => head(n, a)))), body);
   const sheet = el("div", { class: "sheet" }, el("div", { class: "scroll", tabindex: "0", role: "region", "aria-label": "Fields of the lines that fit" }, table));
   into.append(el("h2", {}, "Fits"), sheet);
   inSteps(rows, 50, 200, body, sheet, (row) => {
-    const { fields, time, badTime, lost } = row.result as Fitted;
+    const { time, badTime, lost } = row.result as Fitted;
+    const own = cells.get(row)!;
     const when = lost ? el("td", { class: "bad" }, "thrown away") : badTime !== null ? el("td", { class: "bad" }, `arrival, not “${badTime}”`)
       : time ? el("td", {}, showTime(time)) : el("td", { class: "none" }, "arrival");
     return el("tr", {}, el("td", { class: "n" }, String(row.n)), when,
-      ...columns.map((c) => (Object.hasOwn(fields, c) ? el("td", {}, showValue(fields[c]!)) : el("td", { class: "none" }, "–"))));
+      ...[...columns.keys()].map((c) => (own.has(c) ? el("td", {}, showValue(own.get(c)!.value)) : el("td", { class: "none" }, "–"))));
   }, "lines");
 }
 

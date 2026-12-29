@@ -1,0 +1,4 @@
+time=2026-12-27T10:01:20.125Z level=info msg="request done" method=GET path=/api/orders status=200 duration_ms=12.5
+time=2026-12-27T10:01:21.5+05:30 level=warn msg="slow \"orders\" query" status=200 duration_ms=1840
+time=2026-12-27T10:01:22.000Z level=error msg="payment failed" err="card declined" retry
+time="27/Dec/2026 10:01:23" level=info msg="the time is in another form"

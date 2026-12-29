@@ -1,0 +1,5 @@
+time:[27/Dec/2026:10:01:20 +0530]	host:192.0.2.10	req:GET /login HTTP/1.1	status:200	size:512	reqtime:0.004	ua:Mozilla/5.0 (X11; Linux x86_64)
+time:[27/Dec/2026:10:01:21 +0000]	host:198.51.100.7	req:POST /api/orders?id=42 HTTP/2.0	status:201	size:0	reqtime:0.120	ua:curl/8.5.0
+time:[27/Dec/2026:10:01:22 -0800]	host:203.0.113.9	req:GET /café HTTP/1.1	status:404	size:153	referer:
+time:[27/Dec/2026:10:01:23 +0530] host:192.0.2.10 req:GET / HTTP/1.1 status:200
+host 192.0.2.44	req:GET / HTTP/1.1

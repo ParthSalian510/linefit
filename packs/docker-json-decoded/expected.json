@@ -1,0 +1,7 @@
+[
+  {"fits":true,"fields":{"log":{"level":"info","msg":"order placed","order":{"id":42,"items":[{"sku":"A-1","qty":2}]},"user":{"name":"asha"}},"stream":"stdout","time":"2026-12-27T10:01:20.123456789Z"},"time":{"seconds":1798365680,"nanos":123456789},"badTime":null,"lost":false},
+  {"fits":true,"fields":{"log":{"level":"warn","msg":"cache is slow","cache":{"hit_ratio":0.42,"tags":["redis","eu"]}},"stream":"stderr","time":"2026-12-27T10:01:21.5Z"},"time":{"seconds":1798365681,"nanos":500000000},"badTime":null,"lost":false},
+  {"fits":true,"fields":{"log":"Server started on port 8080\n","stream":"stdout","time":"2026-12-27T10:01:22.000000001Z"},"time":{"seconds":1798365682,"nanos":1},"badTime":null,"lost":false},
+  {"fits":true,"fields":{"log":"{\"level\":\"info\",\"msg\":\"cut off\n","stream":"stdout","time":"2026-12-27T10:01:23.25Z"},"time":{"seconds":1798365683,"nanos":250000000},"badTime":null,"lost":false},
+  {"fits":false,"unsure":null}
+]

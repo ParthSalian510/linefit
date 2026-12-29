@@ -1,13 +1,25 @@
-/* Follows flb_parser_regex_do, flb_parser_json_do and flb_parser_typecast in Fluent Bit 5.2.2. */
+/* Follows flb_parser_regex_do, flb_parser_json_do, flb_parser_logfmt_do, flb_parser_ltsv_do, flb_parser_decoder_do and flb_parser_typecast in Fluent Bit 5.2.2. */
+import { scanLogfmt, scanLtsv, unescapeLogfmt, type Pair } from "./pairs.ts";
 import { readTime } from "./time.ts";
 import { translate } from "./translate.ts";
-import type { CastType, Fit, Moment, Parser, Value } from "./types.ts";
+import { Unsure, type CastType, type Decoder, type Fit, type Moment, type Parser, type Value } from "./types.ts";
 
 const NO_FIT: Fit = { fits: false, unsure: null };
 
 /** Prepares a parser once, then answers for each line. Throws Refused when the pattern is not understood. */
 export function makeFitter(parser: Parser, now = new Date()): (line: string) => Fit {
-  return parser.format === "json" ? jsonFitter(parser, now) : regexFitter(parser, now);
+  const fit = parser.format === "json" ? jsonFitter(parser, now)
+    : parser.format === "logfmt" ? pairsFitter(parser, now, scanLogfmt)
+    : parser.format === "ltsv" ? pairsFitter(parser, now, scanLtsv)
+    : regexFitter(parser, now);
+  return (line) => {
+    try {
+      return fit(line);
+    } catch (e) {
+      if (e instanceof Unsure) return { fits: false, unsure: e.message };
+      throw e;
+    }
+  };
 }
 
 /** Fluent Bit treats exactly zero as "no time found". */
@@ -36,10 +48,71 @@ function regexFitter(parser: Parser, now: Date): (line: string) => Fit {
         time = known(t.seconds, t.nanos);
         if (!parser.timeKeep) continue;
       }
-      fields.push([name, cast(value, Object.hasOwn(parser.types, name) ? parser.types[name] : undefined)]);
+      fields.push([name, cast(value, typeOf(parser, name))]);
     }
-    return { fits: true, fields: Object.fromEntries(fields), time, badTime, lost: isLost(time) };
+    return { fits: true, fields: decode(parser.decoder, Object.fromEntries(fields)), time, badTime, lost: isLost(time) };
   };
+}
+
+const typeOf = (parser: Parser, name: string) => (Object.hasOwn(parser.types, name) ? parser.types[name] : undefined);
+
+/** logfmt and ltsv. Unlike regex and json, a time that does not match Time_Format makes Fluent Bit drop the whole line. */
+function pairsFitter(parser: Parser, now: Date, scan: (line: string) => Pair[]): (line: string) => Fit {
+  const typed = Object.keys(parser.types).length > 0;
+  const what = parser.format === "logfmt" ? "key=value pair" : "label:value field";
+  return (line) => {
+    const pairs = scan(line);
+    const bare = parser.noBareKeys && parser.format === "logfmt" ? pairs.find((p) => p.bare) : undefined;
+    if (bare) return { fits: false, unsure: null, why: `\`${bare.key}\` has no value, and Logfmt_No_Bare_Keys is On.` };
+    const isTime = (p: Pair) => parser.timeFormat !== null && p.key === parser.timeKey && p.raw !== "";
+    const kept = pairs.filter((p) => !isTime(p) || parser.timeKeep);
+    if (kept.length === 0) {
+      if (pairs.length === 0) return { fits: false, unsure: null, why: `Found no ${what}.` };
+      const spaced = parser.format === "ltsv" && /\s[\w.-]+:/.test(pairs[0]!.raw) ? " The fields look split by spaces, but LTSV needs tabs." : "";
+      return { fits: false, unsure: null, why: `The only field is the time, so the record would be empty and Fluent Bit rejects the line.${spaced}` };
+    }
+    const times = pairs.filter(isTime);
+    if (times.length > 1) throw new Unsure(`The time field ${parser.timeKey} appears twice in this line, which Linefit has not checked.`);
+    let time: Moment | null = null;
+    if (times[0]) {
+      const t = readTime(times[0].raw, parser.timeFormat!, { offset: parser.timeOffset, now });
+      if (!t.ok) return { fits: false, unsure: null, why: `The time \`${times[0].raw}\` does not match Time_Format. For ${parser.format}, Fluent Bit then drops the whole line.` };
+      time = known(t.seconds, t.nanos);
+    }
+    const odd = typed ? kept.find((p) => p.bare && (typeOf(parser, p.key) ?? "string") !== "string") : undefined;
+    if (odd) throw new Unsure(`Types changes ${odd.key}, but it has no value here, which Linefit has not checked.`);
+    const value = (p: Pair): Value => (typed ? cast(p.raw, typeOf(parser, p.key))
+      : p.raw === "" ? (p.quoted || parser.format === "ltsv" ? "" : true)
+      : p.escaped ? unescapeLogfmt(p.raw) : p.raw);
+    const fields = decode(parser.decoder, Object.fromEntries(kept.map((p) => [p.key, value(p)])));
+    return { fits: true, fields, time, badTime: null, lost: isLost(time) };
+  };
+}
+
+/** Decode_Field and Decode_Field_As with the json decoder. A field that holds no JSON object is left as it was. */
+function decode(decoder: Decoder | null, fields: Record<string, Value>): Record<string, Value> {
+  if (!decoder || !Object.hasOwn(fields, decoder.field)) return fields;
+  const text = fields[decoder.field];
+  if (typeof text !== "string") return fields;
+  const start = text.replace(/^ +/, "");
+  if (!start.startsWith("{") && !start.startsWith("[")) return fields;
+  let inner: Value;
+  try {
+    inner = readOneJson(start);
+  } catch (e) {
+    if (e instanceof Unsure) throw e;
+    return fields;
+  }
+  if (inner === null || typeof inner !== "object" || Array.isArray(inner)) return fields;
+  let result: Record<string, Value>;
+  if (decoder.replace) result = Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, k === decoder.field ? inner : v]));
+  else {
+    const twice = Object.keys(inner).find((k) => Object.hasOwn(fields, k));
+    if (twice !== undefined) throw new Unsure(`The JSON inside ${decoder.field} has the key ${twice}, which the record has already. Fluent Bit then keeps both, which Linefit has not checked.`);
+    result = Object.fromEntries([...Object.entries(fields), ...Object.entries(inner)]);
+  }
+  if (depth(result) > MAX_DEPTH) throw new Unsure(`With the decoded JSON, this record is nested more than ${MAX_DEPTH} levels deep, which Linefit has not checked.`);
+  return result;
 }
 
 function jsonFitter(parser: Parser, now: Date): (line: string) => Fit {
@@ -51,6 +124,7 @@ function jsonFitter(parser: Parser, now: Date): (line: string) => Fit {
       return e instanceof Unsure ? { fits: false, unsure: e.message } : NO_FIT;
     }
     if (fields === null || typeof fields !== "object" || Array.isArray(fields)) return NO_FIT;
+    fields = decode(parser.decoder, fields);
     const raw = Object.hasOwn(fields, parser.timeKey) ? fields[parser.timeKey] : undefined;
     if (!parser.timeFormat || typeof raw !== "string") return { fits: true, fields, time: null, badTime: null, lost: false };
     const t = readTime(raw, parser.timeFormat, { offset: parser.timeOffset, now });
@@ -89,8 +163,6 @@ function readOneJson(line: string): Value {
   if (second) throw new SyntaxError("Two values on one line.");
   return value;
 }
-
-class Unsure extends Error {}
 
 /** Fluent Bit allows raw control characters in strings, and rewrites broken \u codes in ways not worth copying. */
 function readLoose(text: string): Value {

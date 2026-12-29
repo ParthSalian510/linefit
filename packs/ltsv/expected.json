@@ -1,0 +1,7 @@
+[
+  {"fits":true,"fields":{"host":"192.0.2.10","req":"GET /login HTTP/1.1","status":200,"size":512,"reqtime":0.004,"ua":"Mozilla/5.0 (X11; Linux x86_64)"},"time":{"seconds":1798345880,"nanos":0},"badTime":null,"lost":false},
+  {"fits":true,"fields":{"host":"198.51.100.7","req":"POST /api/orders?id=42 HTTP/2.0","status":201,"size":0,"reqtime":0.12,"ua":"curl/8.5.0"},"time":{"seconds":1798365681,"nanos":0},"badTime":null,"lost":false},
+  {"fits":true,"fields":{"host":"203.0.113.9","req":"GET /café HTTP/1.1","status":404,"size":153,"referer":""},"time":{"seconds":1798394482,"nanos":0},"badTime":null,"lost":false},
+  {"fits":false,"unsure":null,"why":"The only field is the time, so the record would be empty and Fluent Bit rejects the line. The fields look split by spaces, but LTSV needs tabs."},
+  {"fits":false,"unsure":null,"why":"Found no label:value field."}
+]

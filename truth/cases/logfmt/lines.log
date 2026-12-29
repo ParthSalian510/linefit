@@ -1,0 +1,18 @@
+a=1 b="x y" c= d
+ts=2026-12-27T10:00:00.25Z level=info msg="hello world"
+ts=2026-12-27T10:00:00.25Z
+ts=soon a=1
+ts= a=1
+ts="2026-12-27T10:00:00.5+05:30" a=1
+  a=b=c "q" x="y"z
+n=42 f=1.5e3 b=TRUE h=ff s="it\"s" bare
+n=-7x f=.5 b=nope h=0xZZ
+m="say \"hi\" \\ \/ \n\t\r\b\f" o="\u0928\ud83d\ude42"
+m="\101\x41\x\U0001F642\q\é\v\a"
+m="\u12 \udc00 \ud83d!" n="\ud83d\u12"
+m="ends in \
+m="open to the end
+m="tab	inside" k=	v
+मुंबई=🙂 k=v
+=== "" ===
+a=1 a=2

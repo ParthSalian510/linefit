@@ -30,3 +30,9 @@ test("YAML quotes the values that need it", () => {
 test("settings left at their default are not written", () => {
   assert.equal(toClassic(readParsers("^(?<a>.*)$")[0]!), "[PARSER]\n    Name               my_parser\n    Format             regex\n    Regex              ^(?<a>.*)$\n");
 });
+
+test("logfmt settings and decoders are written too", () => {
+  const p = readParsers("[PARSER]\n  Name l\n  Format logfmt\n  Logfmt_No_Bare_Keys On\n  Decode_Field_As json body do_next")[0]!;
+  assert.equal(toYaml(p), "parsers:\n  - name: 'l'\n    format: logfmt\n    logfmt_no_bare_keys: on\n    decode_field_as: 'json body do_next'\n");
+  assert.deepEqual(readParsers(toClassic(p)), [p]);
+});

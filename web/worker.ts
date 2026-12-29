@@ -1,4 +1,4 @@
-import { makeChecker, splitLines } from "../core/check.ts";
+import { countsForRanking, makeChecker, splitLines } from "../core/check.ts";
 import { makeFitter } from "../core/fit.ts";
 import { Refused } from "../core/types.ts";
 import type { Answer, Ask, Row } from "./messages.ts";
@@ -14,7 +14,7 @@ onmessage = ({ data }: MessageEvent<Ask>) => {
       send({ kind: "start", total: some.length, cut });
       const ranks = data.packs.map(({ name, parser }) => {
         const fit = makeFitter(parser);
-        return { name, fits: some.filter((l) => fit(l.text).fits).length };
+        return { name, fits: some.filter((l) => countsForRanking(parser, fit(l.text))).length };
       });
       send({ kind: "ranked", ranks: ranks.sort((a, b) => b.fits - a.fits), total: some.length });
     } else {

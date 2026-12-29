@@ -1,0 +1,20 @@
+{"log":"{\"level\":\"info\",\"user\":{\"id\":7,\"tags\":[\"a\",{\"b\":null}]}}\n","stream":"stdout"}
+{"log":"  {\"a\":1}  ","n":1}
+{"log":"\t{\"a\":1}"}
+{"log":"[1,2]"}
+{"log":"[{\"a\":1}]"}
+{"log":"{\"a\":1} tail"}
+{"log":"{\"a\":1}{\"b\":2}"}
+{"log":"{broken"}
+{"log":"plain text"}
+{"log":5}
+{"log":{"already":"an object"}}
+{"log":"{\"time\":\"2026-12-27T10:00:00.25Z\",\"msg\":\"hi\"}"}
+{"log":"{\"msg\":\"hi\"}","time":"2026-12-27T10:00:00.25Z"}
+{"log":"{}"}
+warn {"disk":"sda","free":[1,2]}
+info not json
+error   {"a":{"b":{"c":[true,false,null]}}}
+a=1 data="{\"b\":{\"c\":2}}"
+data="{\"x\":1" z=2
+data="{}"

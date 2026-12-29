@@ -15,7 +15,9 @@ Linefit follows those rules.
 ## What you can do
 
 - Paste lines or drop a file, up to 10,000 lines or 5 MB.
-- Paste a `[PARSER]` block or a bare pattern, or start from a ready-made one: nginx, Apache, syslog (RFC 3164 and RFC 5424), SSH logins or Docker JSON.
+- Paste a `[PARSER]` block or a bare pattern, in any of Fluent Bit's four formats: `regex`, `json`, `logfmt` and `ltsv`.
+- Start from a ready-made one: nginx, Kubernetes ingress-nginx, Apache access and error logs, syslog (RFC 3164 and RFC 5424), SSH logins, Docker JSON, containerd and CRI-O, application JSON, logfmt or LTSV.
+- Test nested JSON. Each nested field gets its own column, such as `http.status`, and `Decode_Field json` or `Decode_Field_As json` reads JSON that sits inside a text field, such as Docker's `log`.
 - Let it find which ready-made parser fits your lines best.
 - See the fields and the record time of every line that fits.
 - Download the parser as `.conf` or `.yaml`, or copy the `.conf`.
@@ -32,8 +34,8 @@ When Linefit does not understand part of a parser, it says so and does not guess
 
 It does not handle these yet:
 
-- formats other than `regex` and `json`
-- multi-line logs and decoders
+- multi-line logs
+- decoders other than `json`, and more than one decoder line in a parser
 - `Time_Strict Off`
 - some rarer pattern syntax
 

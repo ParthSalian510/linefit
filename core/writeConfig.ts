@@ -14,6 +14,11 @@ function settings(p: Parser): { key: string; value: string; plain?: boolean }[] 
   if (!p.skipEmpty) list.push({ key: "Skip_Empty_Values", value: "Off", plain: true });
   const types = Object.entries(p.types).map(([field, type]) => `${field}:${type}`).join(" ");
   if (types) list.push({ key: "Types", value: types });
+  if (p.noBareKeys) list.push({ key: "Logfmt_No_Bare_Keys", value: "On", plain: true });
+  if (p.decoder) {
+    const { replace, field, action } = p.decoder;
+    list.push({ key: replace ? "Decode_Field_As" : "Decode_Field", value: ["json", field, ...(action ? [action] : [])].join(" ") });
+  }
   return list;
 }
 

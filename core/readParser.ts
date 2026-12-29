@@ -1,7 +1,10 @@
 import { checkTimeFormat, readOffset } from "./time.ts";
-import { Refused, type CastType, type Parser } from "./types.ts";
+import { Refused, type CastType, type Decoder, type Format, type Parser } from "./types.ts";
 
-const KNOWN = ["name", "format", "regex", "time_key", "time_format", "time_keep", "time_offset", "time_strict", "types", "skip_empty_values"];
+const KNOWN = ["name", "format", "regex", "time_key", "time_format", "time_keep", "time_offset", "time_strict", "types", "skip_empty_values",
+  "logfmt_no_bare_keys", "decode_field", "decode_field_as"];
+const FORMATS: readonly string[] = ["regex", "json", "logfmt", "ltsv"];
+const DECODERS = ["json", "escaped", "escaped_utf8", "mysql_quoted"];
 const CASTS: readonly string[] = ["integer", "float", "bool", "hex", "string"];
 
 /** Reads `[PARSER]` blocks, or a single bare pattern. */
@@ -41,7 +44,7 @@ function build(keys: Map<string, string>): Parser {
   if (!name) throw new Refused("The [PARSER] block needs a Name.");
   const format = keys.get("format");
   if (!format) throw new Refused(`${name} needs a Format, for example "Format regex".`);
-  if (format !== "regex" && format !== "json") throw new Refused(`Linefit does not handle Format ${format} yet, only regex and json.`);
+  if (!FORMATS.includes(format)) throw new Refused(`Linefit does not handle Format ${format} yet, only regex, json, logfmt and ltsv.`);
   const regex = keys.get("regex") ?? null;
   if (format === "regex" && !regex) throw new Refused(`${name} needs a Regex.`);
   for (const value of keys.values()) {
@@ -53,13 +56,33 @@ function build(keys: Map<string, string>): Parser {
   if (timeFormat) checkTimeFormat(timeFormat);
   const offset = keys.get("time_offset");
   return {
-    name, format, regex, timeFormat,
+    name, format: format as Format, regex, timeFormat,
     timeKey: keys.get("time_key") ?? "time",
     timeKeep: yes(keys, "time_keep", false),
     timeOffset: offset ? readOffset(offset) : 0,
     skipEmpty: yes(keys, "skip_empty_values", true),
     types: readTypes(keys.get("types")),
+    noBareKeys: yes(keys, "logfmt_no_bare_keys", false),
+    decoder: readDecoder(keys),
   };
+}
+
+/** Decode_Field json log adds the keys of the JSON inside `log` to the record. Decode_Field_As json log puts the object in place of the text. */
+function readDecoder(keys: Map<string, string>): Decoder | null {
+  const plain = keys.get("decode_field");
+  const as = keys.get("decode_field_as");
+  if (plain !== undefined && as !== undefined) throw new Refused("Linefit handles one Decode_Field or Decode_Field_As line per parser, not both yet.");
+  const text = plain ?? as;
+  if (text === undefined) return null;
+  const shown = plain !== undefined ? "Decode_Field" : "Decode_Field_As";
+  const parts = text.split(" ");
+  if (parts.length < 2 || parts.length > 3 || parts.some((p) => p === "" || /\s/.test(p))) {
+    throw new Refused(`Write ${shown} as a decoder and a field with one space between, such as "${shown} json log".`);
+  }
+  const [decoder, field, action] = parts as [string, string, string | undefined];
+  if (!DECODERS.includes(decoder.toLowerCase())) throw new Refused(`Fluent Bit has no decoder called ${decoder}. It knows ${DECODERS.join(", ")}.`);
+  if (decoder.toLowerCase() !== "json") throw new Refused(`Linefit handles the json decoder only, not ${decoder} yet.`);
+  return { replace: as !== undefined, field, action: action ?? null };
 }
 
 function yes(keys: Map<string, string>, key: string, otherwise: boolean): boolean {

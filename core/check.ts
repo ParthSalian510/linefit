@@ -34,7 +34,7 @@ export function makeChecker(parser: Parser, now = new Date()): (line: string) =>
     if (result.fits) return result;
     const stop = findStop(line);
     if (stop) return { fits: false, why: describeStop(stop), at: stop.where === "nowhere" ? null : stop.at };
-    const why = result.unsure
+    const why = result.unsure ?? result.why
       ?? (parser.format === "json" ? "Not a single JSON object."
         : matches!.test(line) ? "The pattern matches but catches no field, so Fluent Bit rejects the line."
         : "Does not fit. The pattern is an either-or, so there is no single spot to point at.");
@@ -44,9 +44,15 @@ export function makeChecker(parser: Parser, now = new Date()): (line: string) =>
 
 /** Problems that can be seen in the parser itself, before any line is read. */
 export function parserWarnings(parser: Parser): string[] {
+  if (parser.format === "logfmt" && Object.keys(parser.types).length) {
+    return ["With Types set, Fluent Bit's logfmt parser keeps every quoted value exactly as written, backslashes and all, and a key with no value becomes empty text, not true."];
+  }
   if (parser.format !== "regex") return [];
   const { names } = translate(parser.regex!);
   const warnings: string[] = [];
+  if (parser.decoder && !names.includes(parser.decoder.field)) {
+    warnings.push(`${parser.decoder.replace ? "Decode_Field_As" : "Decode_Field"} names ${parser.decoder.field}, which the pattern does not have. It changes nothing.`);
+  }
   if (parser.timeFormat && !names.includes(parser.timeKey)) {
     warnings.push(`Time_Format is set, but the pattern has no field called ${parser.timeKey}. Every record gets the time it arrived.`);
   }
@@ -56,4 +62,15 @@ export function parserWarnings(parser: Parser): string[] {
   const unknown = Object.keys(parser.types).filter((t) => !names.includes(t));
   if (unknown.length) warnings.push(`Types mentions ${unknown.join(" and ")}, which the pattern does not have.`);
   return warnings;
+}
+
+/**
+ * Whether a fit should count when looking for the pack that suits some lines best.
+ * Almost any text reads as logfmt, with every word a key that has no value, so only real key=value lines count.
+ */
+export function countsForRanking(parser: Parser, fit: Fit): boolean {
+  if (!fit.fits) return false;
+  if (parser.format !== "logfmt") return true;
+  const values = Object.values(fit.fields);
+  return values.length > 0 && !values.includes(true);
 }

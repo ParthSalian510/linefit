@@ -1,0 +1,8 @@
+[
+  {"fits":true,"fields":{"time":"2026-12-27T10:01:20.123456789Z","stream":"stdout","logtag":"F","message":"Server started on port 8080"},"time":{"seconds":1798365680,"nanos":123456789},"badTime":null,"lost":false},
+  {"fits":true,"fields":{"time":"2026-12-27T10:01:21.5+05:30","stream":"stderr","logtag":"F","message":"warn: cache is slow"},"time":{"seconds":1798345881,"nanos":500000000},"badTime":null,"lost":false},
+  {"fits":true,"fields":{"time":"2026-12-27T10:01:22.000000001Z","stream":"stdout","logtag":"P","message":"first half of a long line, "},"time":{"seconds":1798365682,"nanos":1},"badTime":null,"lost":false},
+  {"fits":true,"fields":{"time":"2026-12-27T10:01:22.000000002Z","stream":"stdout","logtag":"F","message":"second half"},"time":{"seconds":1798365682,"nanos":2},"badTime":null,"lost":false},
+  {"fits":false,"unsure":null},
+  {"fits":false,"unsure":null}
+]
