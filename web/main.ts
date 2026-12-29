@@ -245,9 +245,11 @@ function copyTheOldWay(text: string): boolean {
   const before = document.activeElement as HTMLElement | null;
   const box = el("textarea", { readonly: "" }) as HTMLTextAreaElement;
   box.value = text;
-  box.style.cssText = "position:fixed;inset:0 auto auto 0;width:1px;height:1px;opacity:0";
+  // 16px stops iPhones zooming in when the box takes focus.
+  box.style.cssText = "position:fixed;inset:0 auto auto 0;width:1px;height:1px;opacity:0;font-size:16px";
   document.body.append(box);
   box.select();
+  box.setSelectionRange(0, text.length); // select() alone selects nothing on iPhones
   try {
     return document.execCommand("copy");
   } catch {
@@ -257,6 +259,16 @@ function copyTheOldWay(text: string): boolean {
     before?.focus({ preventScroll: true });
   }
 }
+/** When no way of copying works, show the text selected, so the person can copy it by hand. */
+const byHand = $("copy-by-hand") as HTMLTextAreaElement;
+function showForCopyingByHand(text: string): void {
+  byHand.value = text;
+  byHand.hidden = false;
+  byHand.focus({ preventScroll: true });
+  byHand.select();
+  byHand.setSelectionRange(0, text.length);
+  byHand.scrollIntoView({ block: "nearest" });
+}
 const copied = $("copied");
 let clearCopied: ReturnType<typeof setTimeout> | undefined;
 $("copy-conf").addEventListener("click", async () => {
@@ -264,16 +276,23 @@ $("copy-conf").addEventListener("click", async () => {
   const { parser, fits, total } = tested;
   clearTimeout(clearCopied);
   copied.textContent = ""; // so that a second "Copied" is read out too
+  byHand.hidden = true;
   const text = `# Checked with Linefit: ${count(fits)} of ${plural(total, "line")} ${total === 1 ? "fits" : "fit"}.\n${toClassic(parser)}`;
-  let ok = true;
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
+  let ok: boolean;
+  if (!window.isSecureContext || !navigator.clipboard?.writeText) {
+    // Copy straight away, while the tap still counts. Safari forgets it after an await.
     ok = copyTheOldWay(text);
+  } else {
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch {
+      ok = copyTheOldWay(text);
+    }
   }
-  copied.textContent = ok ? "Copied" : "Could not copy. Download it instead.";
-  clearTimeout(clearCopied);
-  clearCopied = setTimeout(() => { copied.textContent = ""; }, ok ? 3000 : 8000);
+  if (!ok) showForCopyingByHand(text);
+  copied.textContent = ok ? "Copied" : "This browser will not copy. The text below is selected: copy it from there.";
+  clearCopied = setTimeout(() => { copied.textContent = ""; }, ok ? 3000 : 10000);
 });
 
 /* Start with an example, so that the first thing anyone sees is a result. */
