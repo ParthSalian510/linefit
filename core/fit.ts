@@ -169,6 +169,8 @@ function readLoose(text: string): Value {
   let broken = false;
   const repaired = text.replace(/"(?:[^"\\]|\\[^])*"/g, (string) => string
     .replace(/\\(?:u[0-9a-f]{4}|[^])/gi, (code) => {
+      // A backslash before a raw control character is not an escape, so the JSON is broken.
+      if (/^\\[\0-\x1f]$/.test(code)) throw new SyntaxError("A backslash before a control character.");
       if (!/^\\u$/i.test(code)) return code;
       broken = true;
       return "?";

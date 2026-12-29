@@ -139,3 +139,10 @@ test("decoders work after a regex and after logfmt", () => {
   const l = fitter("  Format logfmt\n  Decode_Field json data");
   assert.deepEqual(l('a=1 data="{\\"b\\":{\\"c\\":2}}"'), ok({ a: "1", data: '{"b":{"c":2}}', b: { c: 2 } }));
 });
+
+test("a backslash before a raw control character breaks the JSON, as Fluent Bit finds", () => {
+  const f = fitter("  Format json\n  Decode_Field_As json log");
+  assert.deepEqual(f('{"log":"{\\"a\\\t:ail"}'), { fits: false, unsure: null });
+  assert.deepEqual(f('{"a":"x\\\ty"}'), { fits: false, unsure: null });
+  assert.equal(f('{"a":"x\ty"}').fits, true);
+});
